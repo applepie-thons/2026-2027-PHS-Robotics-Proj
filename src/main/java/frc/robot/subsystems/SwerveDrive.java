@@ -113,7 +113,7 @@ public class SwerveDrive extends SubsystemBase
 	{
 		pid.enableContinuousInput(-Math.PI, Math.PI);
 		pid.setTolerance(errorTolerance);
-		pid.setIZone(DegToRad(15));
+		pid.setIZone(Math.toRadians(15));
 	};
 
     public void SetKP(double newKP)
@@ -177,7 +177,7 @@ public class SwerveDrive extends SubsystemBase
 		if (errorTolerance > 0) turn_pid.setTolerance(Math.toRadians(errorTolerance));
 
 		double currentRadians = -navxMxp.getRotation2d().getRadians();
-		double output = turn_pid.calculate(currentRadians, DegToRad(degree - 180));
+		double output = turn_pid.calculate(currentRadians, Math.toRadians(degree - 180));
 
 		SmartDashboard.putNumber("PID Output", output);
 		SmartDashboard.putNumber("PID Error", turn_pid.getError());
