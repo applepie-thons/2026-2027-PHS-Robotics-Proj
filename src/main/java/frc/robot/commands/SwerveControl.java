@@ -3,6 +3,7 @@ package frc.robot.commands;
 import java.util.function.DoubleSupplier;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.Constants.DriveConsts;
 import frc.robot.subsystems.SwerveDrive;
 
 /**
@@ -18,8 +19,10 @@ public class SwerveControl extends Command {
 
     private SwerveDrive m_swerveDrive;
 
+    private double deadzone = 0.1;
+
     public SwerveControl(DoubleSupplier leftJoystickY, DoubleSupplier leftJoystickX,
-    DoubleSupplier rightJoystickX, SwerveDrive drive){
+    DoubleSupplier rightJoystickX, SwerveDrive drive) {
         this.leftJoystickY = leftJoystickY;
         this.leftJoystickX = leftJoystickX;
         this.rightJoystickX = rightJoystickX;
@@ -38,21 +41,36 @@ public class SwerveControl extends Command {
     @Override
     public void execute(){
 
-        double xSpeed = leftJoystickX.getAsDouble();
-        double ySpeed = leftJoystickY.getAsDouble();
-        double rotSpeed = rightJoystickX.getAsDouble();
+        double speedThrottle = 5;
+        
+        // Divide by speedThrottle to limit translated speed
+        double xSpeed = leftJoystickX.getAsDouble() * (DriveConsts.maxMetersPerSecToMotorSpeed / speedThrottle);
+		double ySpeed = leftJoystickY.getAsDouble() * (DriveConsts.maxMetersPerSecToMotorSpeed / speedThrottle);
+        double rotSpeed = rightJoystickX.getAsDouble() * (DriveConsts.maxRadPerSecToMotorSpeed / speedThrottle);
+
+        // Square the input for finer grain control when the stick is partially held.
+		xSpeed = Math.pow(xSpeed, 2) * Math.signum(xSpeed);
+		ySpeed = Math.pow(ySpeed, 2) * Math.signum(ySpeed);
+		rotSpeed = Math.pow(rotSpeed, 2) * Math.signum(rotSpeed);
+
+        // Deadzone
+        double joystickMagnitude = Math.sqrt(Math.pow(leftJoystickX.getAsDouble(), 2) + Math.pow(leftJoystickY.getAsDouble(), 2));
+
+        if(deadzone > joystickMagnitude) {
+            ySpeed = 0.0;
+            xSpeed = 0.0;
+        }
+
+        if(Math.abs(leftJoystickX.getAsDouble()) < deadzone) rotSpeed = 0.0;
 
         m_swerveDrive.SetModules(xSpeed, ySpeed, rotSpeed);
     }
 
     @Override
-    public void end(boolean Interrupted){
+    public void end(boolean Interrupted) { }
 
-    }
-
+    // returns false always since it is a default command and shouldn't end itself
     @Override
-    public boolean isFinished(){
-        return false; // returns false always since it is a default command and shouldn't end itself
-    }
+    public boolean isFinished() { return false; }
 
 }
