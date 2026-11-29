@@ -40,51 +40,51 @@ public class MoveTo extends Command {
     public void execute() {
 
         double lfDist = swerveDrive.lfModule.getDrivePosition();
-		double currentDist = lfDist - startDistance;
-		double pidResult = swerveDrive.move_pid.calculate(Math.abs(currentDist), meters);
-		double currentRadians = -swerveDrive.navxMxp.getRotation2d().getRadians();
+        double currentDist = lfDist - startDistance;
+        double pidResult = swerveDrive.move_pid.calculate(Math.abs(currentDist), meters);
+        double currentRadians = -swerveDrive.navxMxp.getRotation2d().getRadians();
         
         elapsedTime = Timer.getFPGATimestamp() - startTime;
 
-		// Keep the robot pointed in the angle it started at.
-		double anglePidResult = swerveDrive.turn_pid_for_moving.calculate(currentRadians, startRadians);
+        // Keep the robot pointed in the angle it started at.
+        double anglePidResult = swerveDrive.turn_pid_for_moving.calculate(currentRadians, startRadians);
 
-		// smartdashboard things
-		SmartDashboard.putNumber("LF Module Distance", lfDist);
-		SmartDashboard.putNumber("Current Distance", currentDist);
-		SmartDashboard.putNumber("Move PID Result", pidResult);
-		SmartDashboard.putNumber("Move PID Error", swerveDrive.move_pid.getError());
+        // smartdashboard things
+        SmartDashboard.putNumber("LF Module Distance", lfDist);
+        SmartDashboard.putNumber("Current Distance", currentDist);
+        SmartDashboard.putNumber("Move PID Result", pidResult);
+        SmartDashboard.putNumber("Move PID Error", swerveDrive.move_pid.getError());
 
         if (pidResult > 1.75) pidResult = 1.75;
-		else if (pidResult < -1.75) pidResult = -1.75;
-		
-		swerveDrive.SetModules(pidResult * -xDirection, pidResult * -yDirection, anglePidResult);
+        else if (pidResult < -1.75) pidResult = -1.75;
         
-		SmartDashboard.putNumber("yDirection", yDirection);
+        swerveDrive.SetModules(pidResult * -xDirection, pidResult * -yDirection, anglePidResult);
+        
+        SmartDashboard.putNumber("yDirection", yDirection);
     }
 
     public boolean isFinished(){
         if(useVelocityLimit)
         {
             if(Math.abs(swerveDrive.lfModule.getDriveVelocity() ) < stopVelocity || 
-				Math.abs(swerveDrive.rfModule.getDriveVelocity() ) < stopVelocity || 
-				Math.abs(swerveDrive.lbModule.getDriveVelocity() ) < stopVelocity || 
-				Math.abs(swerveDrive.rbModule.getDriveVelocity() ) < stopVelocity && elapsedTime > 1) return(true);
-			else 
-			{
-				return (false);
-			}
+                Math.abs(swerveDrive.rfModule.getDriveVelocity() ) < stopVelocity || 
+                Math.abs(swerveDrive.lbModule.getDriveVelocity() ) < stopVelocity || 
+                Math.abs(swerveDrive.rbModule.getDriveVelocity() ) < stopVelocity && elapsedTime > 1) return(true);
+            else 
+            {
+                return (false);
+            }
         }
         else
         {
             if(!swerveDrive.move_pid.atSetpoint())
-			{
-				return(false);
-			}
-			else
-			{
-				return(true);
-			}
+            {
+                return(false);
+            }
+            else
+            {
+                return(true);
+            }
         }
     }
 

@@ -49,9 +49,9 @@ public class SwerveControl extends Command {
         double rotSpeed = rightJoystickX.getAsDouble() * (DriveConsts.maxRadPerSecToMotorSpeed / speedThrottle);
 
         // Square the input for finer grain control when the stick is partially held.
-		xSpeed = Math.pow(xSpeed, 2) * Math.signum(xSpeed);
-		ySpeed = Math.pow(ySpeed, 2) * Math.signum(ySpeed);
-		rotSpeed = Math.pow(rotSpeed, 2) * Math.signum(rotSpeed);
+        xSpeed = Math.pow(xSpeed, 2) * Math.signum(xSpeed);
+        ySpeed = Math.pow(ySpeed, 2) * Math.signum(ySpeed);
+        rotSpeed = Math.pow(rotSpeed, 2) * Math.signum(rotSpeed);
 
         // Deadzone
         double joystickMagnitude = Math.sqrt(Math.pow(leftJoystickX.getAsDouble(), 2) + Math.pow(leftJoystickY.getAsDouble(), 2));
