@@ -1,8 +1,6 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.hardware.core.CoreCANcoder;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.math.controller.PIDController;
@@ -10,15 +8,19 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import com.ctre.phoenix6.sim.TalonFXSimState.MotorType;
+import frc.robot.Constants.SimConsts;
 import frc.robot.Constants.DriveConsts;
 import frc.robot.Constants.ModuleConsts;
+import frc.robot.simulation.TalonFXWithSim;
+import frc.robot.simulation.CANCoderWithSim;
 
 public class SwerveModule {
-    private final TalonFX speedMotor;
-	public final TalonFX directionMotor;
+    private final TalonFXWithSim speedMotor;
+	public final TalonFXWithSim directionMotor;
 	// Tracks the current angle of motor. This retains its values over a powercycle,
 	// unlike the TalonFX's builtin encoder.
-	private final CoreCANcoder absoluteEncoder;
+	private final CANCoderWithSim absoluteEncoder;
 
 	private final boolean reverseSpeedMotor;
 	private final boolean reverseDirectionMotor;
@@ -36,11 +38,20 @@ public class SwerveModule {
 			boolean reverseDirectionMotor, boolean reverseAbsoluteEncoder,
 			boolean reverseSpeedEncoder)
     {
-        
+
         this.moduleName = moduleName;
-        this.speedMotor = new TalonFX(speedMotorId);
-        this.directionMotor = new TalonFX(directionMotorId);
-        this.absoluteEncoder = new CoreCANcoder(absoluteEncoderId);
+
+        this.speedMotor = new TalonFXWithSim(
+            moduleName + " speed", speedMotorId, MotorType.KrakenX60,
+            SimConsts.speedMotorInertia,
+            ModuleConsts.speedMotorRotationPerWheelRotation);
+        this.directionMotor = new TalonFXWithSim(
+            moduleName + " direction", directionMotorId, MotorType.KrakenX44,
+            SimConsts.directionMotorInertia,
+            ModuleConsts.directionMotorRotationPerWheelRotation);
+        this.absoluteEncoder = new CANCoderWithSim(
+            moduleName + " absEncoder", absoluteEncoderId, directionMotor);
+
         this.reverseSpeedMotor = reverseSpeedMotor;
         this.reverseDirectionMotor = reverseDirectionMotor;
         this.reverseAbsoluteEncoder = reverseAbsoluteEncoder;
@@ -50,7 +61,6 @@ public class SwerveModule {
         this.directionController.enableContinuousInput(-Math.PI, Math.PI);
 
         this.speedMotor.setPosition(0);
-
 
         currentLimitConfig.CurrentLimits.StatorCurrentLimit = 100;
 		currentLimitConfig.CurrentLimits.StatorCurrentLimitEnable = true;
@@ -137,7 +147,6 @@ public class SwerveModule {
     // **************************************
 
     public void log() {
-
 		SmartDashboard.putNumber( moduleName + " speed",
 								  getDrivePosition() );
 		SmartDashboard.putNumber( moduleName + " velocity",

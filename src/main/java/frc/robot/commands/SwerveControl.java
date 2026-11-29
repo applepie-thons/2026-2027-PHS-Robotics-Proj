@@ -8,44 +8,44 @@ import frc.robot.subsystems.SwerveDrive;
 
 /**
  * Meant to be a background command that runs when no other commands are run.
- * 
+ *
  * Lets the robot be controlled by a controller; basically Teleop mode.
  */
 public class SwerveControl extends Command {
-    
-    private final DoubleSupplier leftJoystickY;
+
     private final DoubleSupplier leftJoystickX;
+    private final DoubleSupplier leftJoystickY;
     private final DoubleSupplier rightJoystickX;
 
     private SwerveDrive m_swerveDrive;
 
     private double deadzone = 0.1;
 
-    public SwerveControl(DoubleSupplier leftJoystickY, DoubleSupplier leftJoystickX,
-    DoubleSupplier rightJoystickX, SwerveDrive drive) {
-        this.leftJoystickY = leftJoystickY;
+    public SwerveControl(DoubleSupplier leftJoystickX, DoubleSupplier leftJoystickY,
+                         DoubleSupplier rightJoystickX, SwerveDrive drive) {
         this.leftJoystickX = leftJoystickX;
+        this.leftJoystickY = leftJoystickY;
         this.rightJoystickX = rightJoystickX;
-        
+
         this.m_swerveDrive = drive;
 
         addRequirements(drive);
     }
 
-
     @Override
     public void initialize(){
-        
+
     }
 
     @Override
     public void execute(){
 
         double speedThrottle = 5;
-        
-        // Divide by speedThrottle to limit translated speed
-        double xSpeed = leftJoystickX.getAsDouble() * (DriveConsts.maxMetersPerSecToMotorSpeed / speedThrottle);
-		double ySpeed = leftJoystickY.getAsDouble() * (DriveConsts.maxMetersPerSecToMotorSpeed / speedThrottle);
+
+        // See the commment above SwerveDrive.setModules() for an explanation of
+        // why we set the following values like this.
+        double xSpeed = leftJoystickY.getAsDouble() * (DriveConsts.maxMetersPerSecToMotorSpeed / speedThrottle);
+        double ySpeed = leftJoystickX.getAsDouble() * (DriveConsts.maxMetersPerSecToMotorSpeed / speedThrottle);
         double rotSpeed = rightJoystickX.getAsDouble() * (DriveConsts.maxRadPerSecToMotorSpeed / speedThrottle);
 
         // Square the input for finer grain control when the stick is partially held.
@@ -62,6 +62,7 @@ public class SwerveControl extends Command {
         }
 
         if(Math.abs(leftJoystickX.getAsDouble()) < deadzone) rotSpeed = 0.0;
+
 
         m_swerveDrive.SetModules(xSpeed, ySpeed, rotSpeed);
     }

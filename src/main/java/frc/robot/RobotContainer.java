@@ -6,7 +6,6 @@ package frc.robot;
 
 import frc.robot.Constants.OperatorConstants;
 import frc.robot.commands.Autos;
-import frc.robot.commands.ExampleCommand;
 import frc.robot.commands.SwerveControl;
 import frc.robot.subsystems.ExampleSubsystem;
 import frc.robot.subsystems.SwerveDrive;
@@ -28,11 +27,15 @@ public class RobotContainer {
   private final CommandXboxController m_driverController =
       new CommandXboxController(OperatorConstants.kDriverControllerPort);
 
-  /** The container for the robot. Contains subsystems, OI devices, and commands. */
+  /** The container for the robot. Contains subsystems, IO devices, and commands. */
   public RobotContainer() {
 
-    driveSubsystem.setDefaultCommand(new SwerveControl(() -> m_driverController.getLeftY(),
-    () -> m_driverController.getLeftX(), () -> m_driverController.getRightX(), driveSubsystem));
+    driveSubsystem.setDefaultCommand(
+        new SwerveControl(
+            () -> m_driverController.getLeftX(),
+            () -> m_driverController.getLeftY(),
+            () -> m_driverController.getRightX(),
+            driveSubsystem));
 
     // Configure the trigger bindings
     configureBindings();

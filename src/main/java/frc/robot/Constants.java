@@ -34,7 +34,7 @@ public final class Constants {
 		public static final int lfDirectionMotorId = 4;
 		public static final int lfEncoderId = 5;
 		public static final boolean reverseLfSpeedMotor = true;
-		public static final boolean reverseLfDirectionMotor = true;
+		public static final boolean reverseLfDirectionMotor = false;
 		public static final boolean reverseLfEncoder = false;
 		public static final boolean reverseLfSpeedEncoder = false;
 
@@ -42,7 +42,7 @@ public final class Constants {
 		public static final int rfDirectionMotorId = 7;
 		public static final int rfEncoderId = 8;
 		public static final boolean reverseRfSpeedMotor = false;
-		public static final boolean reverseRfDirectionMotor = true;
+		public static final boolean reverseRfDirectionMotor = false;
 		public static final boolean reverseRfEncoder = false;
 		public static final boolean reverseRfSpeedEncoder = true;
 
@@ -50,7 +50,7 @@ public final class Constants {
 		public static final int lbDirectionMotorId = 1;
 		public static final int lbEncoderId = 2;
 		public static final boolean reverseLbSpeedMotor = true;
-		public static final boolean reverseLbDirectionMotor = true;
+		public static final boolean reverseLbDirectionMotor = false;
 		public static final boolean reverseLbEncoder = false;
 		public static final boolean reverseLbSpeedEncoder = false;
 
@@ -58,7 +58,7 @@ public final class Constants {
 		public static final int rbDirectionMotorId = 10;
 		public static final int rbEncoderId = 11;
 		public static final boolean reverseRbSpeedMotor = false;
-		public static final boolean reverseRbDirectionMotor = true;
+		public static final boolean reverseRbDirectionMotor = false;
 		public static final boolean reverseRbEncoder = false;
 		public static final boolean reverseRbSpeedEncoder = true;
   }
@@ -67,21 +67,23 @@ public final class Constants {
 		/******************* Constants for speed wheels *******************/
 		public static final double wheelDiameterMeters = Units.inchesToMeters(4);
 
-		// OLD_TODO: I just picked 6.82 arbitrarily from WCP's gear ratio docs. We
+		// From this link. Common for all WCP Swerve modules.
+		// docs.wcproducts.com/welcome/gearboxes/wcp-swerve-x2/general-info/ratio-options
+		public static final double directionMotorRotationPerWheelRotation = 12.1;
+		public static final double wheelRotationPerDirectionMotorRotation =
+		    1 / directionMotorRotationPerWheelRotation;
+
+		// TODO: I just picked this value arbitrarily from WCP's gear ratio docs. We
 		// need to figure out what value actually belongs here. See:
 		// docs.wcproducts.com/welcome/gearboxes/wcp-swerve-x2/general-info/ratio-options
-		// public static final double wheelRotationPerSpeedMotorRotation = 1 / 6.82;
-
-		/*
-		public static final double wheelRotationPerSpeedMotorRotation = 1 / 6.2;
+		public static final double speedMotorRotationPerWheelRotation = 6.2;
+		public static final double wheelRotationPerSpeedMotorRotation =
+		    1 / speedMotorRotationPerWheelRotation;
 
 		// A.K.A., the circumference of a wheel.
 		public static final double metersPerWheelRotation = Math.PI * wheelDiameterMeters;
 		public static final double speedMotorRotationToMeters = wheelRotationPerSpeedMotorRotation
 				* metersPerWheelRotation;
-		*/
-
-		public static final double speedMotorRotationToMeters = ( 12 * 0.305 ) / 74.749;
 
 		// "P" component of our direction PID controller.
 		public static final double directionP = 0.75 / Math.PI;
@@ -93,11 +95,15 @@ public final class Constants {
 		public static final double trackWidth = Units.inchesToMeters(22);
 		// Distance between front and back wheels.
 		public static final double wheelBase = Units.inchesToMeters(22);
+
+		// NOTE: In WPILib's FRC robot coordinate system.
+		//     ** +X points forward ** and
+		//     ** +Y points left    **
 		public static final SwerveDriveKinematics driveKinematics = new SwerveDriveKinematics(
-				new Translation2d(wheelBase / 2, -trackWidth / 2),
-				new Translation2d(wheelBase / 2, trackWidth / 2),
-				new Translation2d(-wheelBase / 2, -trackWidth / 2),
-				new Translation2d(-wheelBase / 2, trackWidth / 2));
+				new Translation2d(wheelBase / 2, trackWidth / 2),    // Front left
+				new Translation2d(wheelBase / 2, -trackWidth / 2),   // Front right
+				new Translation2d(-wheelBase / 2, trackWidth / 2),   // Back left
+				new Translation2d(-wheelBase / 2, -trackWidth / 2)); // Back right
 
 		// The factor we divide our desired "metersPerSec" by to actually set our
 		// motor's speed.
@@ -106,5 +112,17 @@ public final class Constants {
 		public static final double maxRadPerSecToMotorSpeed = 2 * 2 * Math.PI;
 	}
 
+	public static class SimConsts {
+		public static final int batteryVoltage = 12;
+		// Assume 20ms loop time.
+		public static final double loopTimeSec = 0.02;
 
+		// Values copied from what CTRE uses for their swerve code generator, see:
+		// https://api.ctr-electronics.com/phoenix6/stable/java/src-html/com/ctre/phoenix6/swerve/SwerveModuleConstants.html#line-469
+		// https://api.ctr-electronics.com/phoenix6/stable/java/src-html/com/ctre/phoenix6/swerve/SwerveModuleConstants.html#line-473
+		public static final double speedMotorInertia = 0.035;
+		public static final double directionMotorInertia = 0.01;
+
+		public static final int pigeonCanId = 60;
+	}
 }
