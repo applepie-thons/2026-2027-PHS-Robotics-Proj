@@ -250,4 +250,11 @@ public class SwerveDrive extends SubsystemBase
         swerveModuleStatePublisher.set(getModuleStates());
         rotationPublisher.set(gyroRotation2d());
     }
+
+    public void resetSpeedEncoders() {
+		lfModule.resetSpeedEncoder();
+		rfModule.resetSpeedEncoder();
+		lbModule.resetSpeedEncoder();
+		rbModule.resetSpeedEncoder();
+	}
 }

@@ -17,9 +17,9 @@ public class SwerveControl extends Command {
     private final DoubleSupplier leftJoystickY;
     private final DoubleSupplier rightJoystickX;
 
-    private SwerveDrive m_swerveDrive;
+    private final double deadzone = 0.1;
 
-    private double deadzone = 0.1;
+    private SwerveDrive m_swerveDrive;
 
     public SwerveControl(DoubleSupplier leftJoystickX, DoubleSupplier leftJoystickY,
                          DoubleSupplier rightJoystickX, SwerveDrive drive) {
@@ -61,8 +61,7 @@ public class SwerveControl extends Command {
             xSpeed = 0.0;
         }
 
-        if(Math.abs(leftJoystickX.getAsDouble()) < deadzone) rotSpeed = 0.0;
-
+        if(Math.abs(rightJoystickX.getAsDouble()) < deadzone) rotSpeed = 0.0;
 
         m_swerveDrive.SetModules(xSpeed, ySpeed, rotSpeed);
     }

@@ -146,6 +146,10 @@ public class SwerveModule {
     // Functions for Debugging
     // **************************************
 
+    public void resetSpeedEncoder() {
+		speedMotor.setPosition(0);
+	}
+
     public void log() {
         SmartDashboard.putNumber( moduleName + " speed",
                                   getDrivePosition() );
