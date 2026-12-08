@@ -107,7 +107,7 @@ public final class Constants {
 
         // The factor we divide our desired "metersPerSec" by to actually set our
         // motor's speed.
-        public static final double maxMetersPerSecToMotorSpeed = 5;
+        public static final double maxMetersPerSecToMotorSpeed = 10;
 
         public static final double maxRadPerSecToMotorSpeed = 2 * 2 * Math.PI;
     }

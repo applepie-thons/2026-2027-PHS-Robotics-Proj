@@ -4,11 +4,14 @@ import com.studica.frc.AHRS;
 import com.studica.frc.AHRS.NavXComType;
 
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants.ConfigConsts;
@@ -23,6 +26,7 @@ import edu.wpi.first.networktables.StructPublisher;
 
 public class SwerveDrive extends SubsystemBase
 {
+
     public double kP = 5.0;
     public PIDController turn_pid = new PIDController(2.8, 5.0, 0);
     public PIDController turn_pid_d_pad = new PIDController(1.2, 0, 0);
@@ -91,6 +95,14 @@ public class SwerveDrive extends SubsystemBase
       NetworkTableInstance.getDefault()
           .getStructTopic("RobotRotation", Rotation2d.struct)
           .publish();
+
+    // odometry for simulation
+    private SwerveDrivePoseEstimator m_swerveOdometryEstimator = new SwerveDrivePoseEstimator(
+        DriveConsts.driveKinematics, gyroRotation2d(), getModulePositions(), new Pose2d(0, 0, new Rotation2d()));
+
+    private Pose2d m_pose = new Pose2d();
+
+    private Field2d m_field = new Field2d();
 
     public SwerveDrive()
     {
@@ -249,6 +261,12 @@ public class SwerveDrive extends SubsystemBase
     public void periodic() {
         swerveModuleStatePublisher.set(getModuleStates());
         rotationPublisher.set(gyroRotation2d());
+
+        m_pose = m_swerveOdometryEstimator.update(gyroRotation2d(), getModulePositions());
+        // put into dashboard for simulation
+        m_field.setRobotPose(m_pose);
+        SmartDashboard.putData(m_field);
+
     }
 
     public void resetSpeedEncoders() {
