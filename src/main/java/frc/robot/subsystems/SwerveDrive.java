@@ -193,6 +193,7 @@ public class SwerveDrive extends SubsystemBase
     // Things still work as far as I can tell despite this, so keep this as-is.
     public void SetModules(double xSpeed, double ySpeed, double turnSpeed)
     {
+        SmartDashboard.putNumber("turn speed", turnSpeed); // used to test simulation turn superspeed
         // NOTE: The angle that "getRotation2d()" returns is CCW positive.
         Rotation2d gyroAngle = gyroRotation2d();
         ChassisSpeeds chassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(xSpeed, ySpeed, turnSpeed, gyroAngle);
