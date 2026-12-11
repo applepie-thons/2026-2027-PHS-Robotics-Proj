@@ -91,9 +91,15 @@ public class SwerveDrive extends SubsystemBase
       NetworkTableInstance.getDefault()
           .getStructArrayTopic("SmartDashboard/SwerveStates", SwerveModuleState.struct)
           .publish();
+
     private final StructPublisher<Rotation2d> rotationPublisher =
       NetworkTableInstance.getDefault()
           .getStructTopic("RobotRotation", Rotation2d.struct)
+          .publish();
+
+    private final StructPublisher<Pose2d> posePublisher =
+      NetworkTableInstance.getDefault()
+          .getStructTopic("Pose2d", Pose2d.struct)
           .publish();
 
     // odometry for simulation
@@ -268,6 +274,7 @@ public class SwerveDrive extends SubsystemBase
         m_field.setRobotPose(m_pose);
         SmartDashboard.putData(m_field);
 
+        posePublisher.set(m_pose);
     }
 
     public void resetSpeedEncoders() {
